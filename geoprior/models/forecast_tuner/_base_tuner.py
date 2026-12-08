@@ -390,18 +390,9 @@ class PINNTunerBase(HyperModel, BaseClass):
                     level=1,
                     logger=self._logger,
                 )
-                try:
-                    self.best_model_ = (
-                        self.tuner_.hypermodel.build(
-                            self.best_hps_
-                        )
-                    )
-                except:
-                    self.best_model_ = (
-                        self.tuner_.get_best_models(
-                            num_models=1
-                        )[0]
-                    )  # Alternative
+                self.best_model_ = self._load_trained_best(
+                    train_data
+                )
 
         except Exception as e:
             logger.error(
@@ -413,6 +404,56 @@ class PINNTunerBase(HyperModel, BaseClass):
         self._save_tuning_summary(verbose=verbose)
 
         return self.best_model_, self.best_hps_, self.tuner_
+
+    def _load_trained_best(self, train_data: Dataset) -> Model:
+        """Return the best trial's model with its trained weights.
+
+        ``hypermodel.build(best_hps)`` alone gives a fresh,
+        untrained and unbuilt network. Keras Tuner's
+        ``get_best_models`` restores the best checkpoint but
+        relies on ``build_from_config``, which subclassed models
+        with dict inputs may not support. In that case the model
+        is built by calling it on one training batch and the
+        checkpoint is loaded explicitly.
+
+        Parameters
+        ----------
+        train_data : tf.data.Dataset
+            Training dataset yielding ``(inputs, targets)``;
+            only its first batch is read.
+
+        Returns
+        -------
+        tf.keras.Model
+            Built model carrying the best trial's weights.
+
+        Raises
+        ------
+        RuntimeError
+            If the trained weights cannot be restored.
+        """
+        try:
+            return self.tuner_.get_best_models(num_models=1)[0]
+        except Exception as err:
+            logger.info(
+                "get_best_models failed (%s); rebuilding the "
+                "best model from its checkpoint.",
+                err,
+            )
+        model = self.tuner_.hypermodel.build(self.best_hps_)
+        trial = self.tuner_.oracle.get_best_trials(1)[0]
+        ckpt = self.tuner_._get_checkpoint_fname(trial.trial_id)
+        try:
+            if not model.built:
+                x_batch = next(iter(train_data.take(1)))[0]
+                model(x_batch, training=False)
+            model.load_weights(ckpt)
+        except Exception as err:
+            raise RuntimeError(
+                "Could not restore the trained weights of the "
+                f"best trial from {ckpt!r}: {err}"
+            ) from err
+        return model
 
     def _save_tuning_summary(self, verbose: int = 1):
         if self.tuner_ is None or self.best_hps_ is None:
