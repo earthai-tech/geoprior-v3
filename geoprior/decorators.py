@@ -5260,24 +5260,17 @@ class NumpyDocstringFormatter:
         This method provides a conceptual approach and requires a Sphinx
         environment to be properly implemented.
         """
-        from .utils.deps_utils import (
-            import_optional_dependency,
-        )
-
+        # Validation is a development aid: never install packages
+        # at import time (offline clusters, frozen applications).
         try:
-            import_optional_dependency("docutils")
-        except:
-            from .utils.deps_utils import (
-                ensure_module_installed,
-                is_module_installed,
+            from docutils import nodes
+        except ImportError:
+            warnings.warn(
+                "docutils is not installed; skipping Sphinx "
+                "docstring validation.",
+                stacklevel=2,
             )
-
-            if not is_module_installed("docutils"):
-                ensure_module_installed(
-                    "docutils", auto_install=True
-                )
-
-        from docutils import nodes
+            return
         from docutils.core import publish_doctree
 
         try:
@@ -6069,7 +6062,7 @@ class ValidateXy:
 
 @NumpyDocstringFormatter(
     include_sections=["Parameters", "Returns"],
-    validate_with_sphinx=True,
+    validate_with_sphinx=False,
 )
 def example_function(param1, param2=None):
     """
