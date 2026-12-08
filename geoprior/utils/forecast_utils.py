@@ -1057,21 +1057,19 @@ def _inverse_with_stage1(
     if scaler_info is None:
         return np.asarray(values)
 
-    scaler, idx, n_features = _resolve_stage1_entry(
-        scaler_info,
-        target_name=target_name,
-        scaler_name=scaler_name,
-        allow_passthrough=True,
-    )
-
-    # If scaler_name points to a non-scaler entry, retry by target_name.
-    if scaler is None and target_name:
+    # Look the entry up by ``scaler_name`` first, then fall back to
+    # ``target_name`` when that key is absent or holds no scaler.
+    scaler, idx, n_features = None, None, None
+    for key in dict.fromkeys(
+        k for k in (scaler_name, target_name) if k
+    ):
         scaler, idx, n_features = _resolve_stage1_entry(
             scaler_info,
-            target_name=target_name,
-            scaler_name=None,
-            allow_passthrough=True,
+            target_name=key,
+            scaler_entry=None,
         )
+        if scaler is not None:
+            break
 
     if scaler is None or not hasattr(
         scaler, "inverse_transform"
