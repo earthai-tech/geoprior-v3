@@ -106,6 +106,9 @@ _COMPILE_ONLY = {
     "kappa_lr_mult",
 }
 
+# Fixed settings consumed directly by ``compile`` in ``build``.
+_COMPILE_FIXED = {"loss_weights"}
+
 _INT_FIELDS = (
     "embed_dim",
     "hidden_units",
@@ -381,8 +384,17 @@ class SubsNetTuner(PINNTunerBase):
     # Build per-trial model
     # ----------------------------
     def build(self, hp: HyperParameters) -> Model:
-        init_params = dict(self.fixed_params)
+        # Fixed params mix constructor and compile settings.
+        # ``loss_weights`` and the physics weights belong to
+        # ``compile``; passing them to a constructor that takes
+        # ``**kwargs`` makes Keras raise.
+        init_params: dict[str, Any] = {}
         compile_hps: dict[str, Any] = {}
+        for name, val in self.fixed_params.items():
+            if name in _COMPILE_ONLY:
+                compile_hps[name] = val
+            elif name not in _COMPILE_FIXED:
+                init_params[name] = val
         for name, spec in self.search_space.items():
             val = self._create_hyperparameter(hp, name, spec)
             if name in _COMPILE_ONLY:
@@ -433,9 +445,8 @@ class SubsNetTuner(PINNTunerBase):
             }
 
         lr = compile_hps.pop("learning_rate", 1e-3)
-        optimizer = Adam(
-            learning_rate=lr, clipnorm=1.0, clipvalue=0.5
-        )
+        # Keras 3 accepts only one of clipnorm / clipvalue.
+        optimizer = Adam(learning_rate=lr, clipnorm=1.0)
 
         valid_compile = _get_valid_kwargs(
             model.compile,

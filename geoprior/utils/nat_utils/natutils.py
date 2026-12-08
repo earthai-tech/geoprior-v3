@@ -435,14 +435,14 @@ def load_or_rebuild_geoprior_model(
         ) from e
 
     try:
-        from geoprior.nn.keras_metrics import (  # type: ignore
+        from geoprior.models.keras_metrics import (  # type: ignore
             coverage80_fn,
             sharpness80_fn,
         )
-        from geoprior.nn.losses import (
+        from geoprior.models.losses import (
             make_weighted_pinball,  # type: ignore
         )
-        from geoprior.nn.pinn.models import (
+        from geoprior.models import (
             GeoPriorSubsNet,  # type: ignore
         )
         from geoprior.params import (  # type: ignore
@@ -631,13 +631,13 @@ def build_geoprior_from_training_summary(
         Reconstructed model (uncompiled).
     """
     try:
-        from geoprior.nn.pinn.models import (
+        from geoprior.models import (
             GeoPriorSubsNet,  # type: ignore
         )
     except Exception as e:  # pragma: no cover - env dependent
         raise ImportError(
             "build_geoprior_from_training_summary requires "
-            "'geoprior.nn.pinn.models.GeoPriorSubsNet'. "
+            "'geoprior.models.GeoPriorSubsNet'. "
             "Ensure geoprior is installed and importable."
         ) from e
 
@@ -1806,10 +1806,10 @@ def compile_for_eval(
         )
 
     # Local imports so nat_utils.py itself stays lightweight
-    from geoprior.nn.losses import make_weighted_pinball
+    from geoprior.models.losses import make_weighted_pinball
 
     if include_metrics:
-        from geoprior.nn.keras_metrics import (
+        from geoprior.models.keras_metrics import (
             coverage80_fn,
             sharpness80_fn,
         )
@@ -1975,13 +1975,13 @@ def compile_geoprior_for_eval(
         ) from e
 
     try:
-        from geoprior.nn.losses import (
+        from geoprior.models.losses import (
             make_weighted_pinball,  # type: ignore
         )
     except Exception as e:  # pragma: no cover - env dependent
         raise ImportError(
             "compile_geoprior_for_eval requires "
-            "'geoprior.nn.losses.make_weighted_pinball'. "
+            "'geoprior.models.losses.make_weighted_pinball'. "
             "Ensure geoprior is installed and importable."
         ) from e
 
@@ -2127,13 +2127,13 @@ def build_geoprior_from_hps(
         If GeoPriorSubsNet cannot be imported from geoprior.
     """
     try:
-        from geoprior.nn.pinn.models import (
+        from geoprior.models import (
             GeoPriorSubsNet,  # type: ignore
         )
     except Exception as e:  # pragma: no cover - env dependent
         raise ImportError(
             "build_geoprior_from_hps requires "
-            "'geoprior.nn.pinn.models.GeoPriorSubsNet'. "
+            "'geoprior.models.GeoPriorSubsNet'. "
             "Ensure geoprior is installed and importable."
         ) from e
 
@@ -2258,13 +2258,13 @@ def build_geoprior_from_cfg(
         Compiled model instance ready for prediction/eval.
     """
     try:
-        from geoprior.nn.pinn.models import (
+        from geoprior.models import (
             GeoPriorSubsNet,  # type: ignore
         )
     except Exception as e:  # pragma: no cover - env dependent
         raise ImportError(
             "build_geoprior_from_cfg requires "
-            "'geoprior.nn.pinn.models.GeoPriorSubsNet'. "
+            "'geoprior.models.GeoPriorSubsNet'. "
             "Ensure geoprior is installed and importable."
         ) from e
 
@@ -2578,14 +2578,14 @@ def _load_or_rebuild_geoprior_model(
         ) from e
 
     try:
-        from geoprior.nn.keras_metrics import (  # type: ignore
+        from geoprior.models.keras_metrics import (  # type: ignore
             coverage80_fn,
             sharpness80_fn,
         )
-        from geoprior.nn.losses import (
+        from geoprior.models.losses import (
             make_weighted_pinball,  # type: ignore
         )
-        from geoprior.nn.pinn.models import (
+        from geoprior.models import (
             GeoPriorSubsNet,  # type: ignore
         )
         from geoprior.params import (  # type: ignore

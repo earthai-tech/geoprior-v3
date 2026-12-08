@@ -316,7 +316,7 @@ def run_one(
         save_model,
     )
     from geoprior.deps import with_progress
-    from geoprior.nn import (
+    from geoprior.models import (
         MAEQ50,
         MSEQ50,
         Coverage80,
@@ -333,7 +333,7 @@ def run_one(
         plot_history_in,
         sharpness80_fn,
     )
-    from geoprior.nn.pinn import (
+    from geoprior.models import (
         GeoPriorSubsNet,
         PoroElasticSubsNet,
         autoplot_geoprior_history,
