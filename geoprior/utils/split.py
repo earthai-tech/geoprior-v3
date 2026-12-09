@@ -224,7 +224,7 @@ def build_group_holdout_npzs(
 
     Returns dict containing paths and coord_scaler.
     """
-    from geoprior.nn.pinn.utils import (
+    from geoprior.models.utils import (
         prepare_pinn_data_sequences,
     )
 

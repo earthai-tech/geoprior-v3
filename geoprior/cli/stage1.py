@@ -1925,9 +1925,12 @@ def run_stage1(
 
         # Fit on TRAIN only (avoid leakage), transform ALL
         scaler.fit(df_proc.loc[train_mask, ml_numeric_cols])
-        df_scaled.loc[:, ml_numeric_cols] = scaler.transform(
+        # MinMax output is float; cast first so boolean or
+        # integer flag columns accept it (pandas >= 3 raises).
+        scaled_block = scaler.transform(
             df_scaled.loc[:, ml_numeric_cols]
         )
+        df_scaled[ml_numeric_cols] = scaled_block.astype(float)
 
         scaler_path = os.path.join(
             ARTIFACTS_DIR, f"{CITY_NAME}_main_scaler.joblib"

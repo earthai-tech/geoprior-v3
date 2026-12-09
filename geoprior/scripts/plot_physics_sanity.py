@@ -28,7 +28,7 @@ from . import utils
 
 def _load_payload(path: str) -> tuple[dict, dict]:
     try:
-        from geoprior.nn.pinn.io import (  # type: ignore
+        from geoprior.models.subsidence.payloads import (  # type: ignore
             load_physics_payload as _lp,
         )
 
